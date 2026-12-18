@@ -93,14 +93,6 @@ void yargsInstance
           description: 'The security codes (in JSON format)',
           coerce: maybe(resolveFile)
         })
-        .option('ktp-update', {
-          description: 'ktp-update.zip',
-          coerce: maybe(resolveFile)
-        })
-        .option('koe-update', {
-          description: 'koe-update.zip',
-          coerce: maybe(resolveFile)
-        })
         .option('required-server-version', {
           description:
             'KTP server version required to run this exam (e.g. 1.54.x). Written to a signed, unencrypted required-server-version.json manifest in the package.',

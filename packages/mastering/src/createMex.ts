@@ -34,8 +34,6 @@ export async function createMex(
   answersPrivateKey: string,
   outputStream: Writable,
   json?: Buffer | null,
-  ktpUpdate?: Readable,
-  koeUpdate?: Readable,
   requiredServerVersion?: string
 ): Promise<void> {
   const zipFile = new yazl.ZipFile()
@@ -63,14 +61,6 @@ export async function createMex(
   if (securityCodes) {
     encryptAndSign(zipFile, 'security-codes.json', keyAndIv, answersPrivateKey, securityCodes)
   }
-  if (ktpUpdate) {
-    encryptAndSign(zipFile, 'ktp-update.zip', keyAndIv, answersPrivateKey, ktpUpdate)
-  }
-  if (koeUpdate) {
-    const koeUpdateCloneable = cloneable(koeUpdate)
-    encryptAndSign(zipFile, 'koe-update.zip', keyAndIv, answersPrivateKey, koeUpdateCloneable.clone())
-    sign(zipFile, 'koe-update.zip', answersPrivateKey, koeUpdateCloneable)
-  }
   encryptAndSignFiles(
     zipFile,
     'attachments.zip',
@@ -94,8 +84,6 @@ export async function createMultiMex(
   answersPrivateKey: string,
   outputStream: Writable,
   loadSimulationConfiguration?: Readable,
-  ktpUpdate?: Readable,
-  koeUpdate?: Readable,
   requiredServerVersion?: string
 ): Promise<void> {
   const zipFile = new yazl.ZipFile()
@@ -120,14 +108,6 @@ export async function createMultiMex(
       answersPrivateKey,
       loadSimulationConfiguration
     )
-  }
-  if (ktpUpdate) {
-    encryptAndSign(zipFile, 'ktp-update.zip', keyAndIv, answersPrivateKey, ktpUpdate)
-  }
-  if (koeUpdate) {
-    const koeUpdateCloneable = cloneable(koeUpdate)
-    encryptAndSign(zipFile, 'koe-update.zip', keyAndIv, answersPrivateKey, koeUpdateCloneable.clone())
-    sign(zipFile, 'koe-update.zip', answersPrivateKey, koeUpdateCloneable)
   }
 
   zipFile.end()

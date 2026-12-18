@@ -11,8 +11,6 @@ export default async function createMexExam({
   securityCodes,
   passphrase,
   privateKey,
-  ktpUpdate,
-  koeUpdate,
   requiredServerVersion
 }: {
   exam: string
@@ -21,8 +19,6 @@ export default async function createMexExam({
   securityCodes?: string
   passphrase: string
   privateKey: string
-  ktpUpdate?: string
-  koeUpdate?: string
   requiredServerVersion?: string
 }): Promise<void> {
   const attachmentsDir = path.resolve(path.dirname(exam), 'attachments')
@@ -49,8 +45,6 @@ export default async function createMexExam({
       answersPrivateKey,
       createWriteStream(path.resolve(outdir, outputFilename)),
       null,
-      ktpUpdate ? createReadStream(ktpUpdate) : undefined,
-      koeUpdate ? createReadStream(koeUpdate) : undefined,
       requiredServerVersion
     )
   }

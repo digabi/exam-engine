@@ -46,7 +46,6 @@ describe('Mex exam package creation', () => {
   const attachments: AttachmentFile[] = []
   const loadSimulationConfiguration = undefined
   const passphrase = 'kellohalli'
-  const ktpUpdate = undefined
 
   function getMexStreamAndBuffers() {
     const mexStream = new PassThrough()
@@ -69,20 +68,9 @@ describe('Mex exam package creation', () => {
   }
 
   describe('with createMex', () => {
-    async function expectCorrectMexIsCreated(koeUpdate?: Readable, nsaScriptsOverride: Readable | null = nsaScripts) {
+    async function expectCorrectMexIsCreated(nsaScriptsOverride: Readable | null = nsaScripts) {
       const { mexStream, mexBuffers } = getMexStreamAndBuffers()
-      await createMex(
-        xml,
-        attachments,
-        nsaScriptsOverride,
-        null,
-        passphrase,
-        privateKey,
-        mexStream,
-        undefined,
-        ktpUpdate,
-        koeUpdate
-      )
+      await createMex(xml, attachments, nsaScriptsOverride, null, passphrase, privateKey, mexStream)
       return await expectZipEntriesAreCorrect(mexBuffers, e => ({
         fileName: e.filename,
         uncompressedSize: e.uncompressedSize
@@ -102,13 +90,8 @@ describe('Mex exam package creation', () => {
       expect(signatureVerificationResult).toBeTruthy()
     })
 
-    it('creates a mex with koe-update.zip', async () => {
-      const koeUpdate = Readable.from(['mock koe-update.zip'])
-      await expectCorrectMexIsCreated(koeUpdate)
-    })
-
     it('does not add nsa scripts when none are provided', async () => {
-      const mexEntries = await expectCorrectMexIsCreated(undefined, null)
+      const mexEntries = await expectCorrectMexIsCreated(null)
       expect(mexEntries.find(e => e.filename === 'nsa.zip.bin')).toBeUndefined()
       expect(mexEntries.find(e => e.filename === 'nsa.zip.bin.sig')).toBeUndefined()
     })
@@ -129,8 +112,6 @@ describe('Mex exam package creation', () => {
         passphrase,
         privateKey,
         mexStream,
-        undefined,
-        ktpUpdate,
         undefined,
         requiredServerVersion
       )
@@ -182,7 +163,7 @@ describe('Mex exam package creation', () => {
   })
 
   describe('with createMultiMex', () => {
-    async function expectCorrectMultiMexIsCreated(koeUpdate?: Readable) {
+    async function expectCorrectMultiMexIsCreated() {
       const { mexStream, mexBuffers } = getMexStreamAndBuffers()
       await createMultiMex(
         exams,
@@ -191,9 +172,7 @@ describe('Mex exam package creation', () => {
         passphrase,
         privateKey,
         mexStream,
-        loadSimulationConfiguration,
-        ktpUpdate,
-        koeUpdate
+        loadSimulationConfiguration
       )
 
       await expectZipEntriesAreCorrect(mexBuffers, e => ({
@@ -204,11 +183,6 @@ describe('Mex exam package creation', () => {
 
     it('creates a minimal multimex', async () => {
       await expectCorrectMultiMexIsCreated()
-    })
-
-    it('creates a multimex with koe-update.zip', async () => {
-      const koeUpdate = Readable.from(['mock koe-update.zip'])
-      await expectCorrectMultiMexIsCreated(koeUpdate)
     })
 
     it('rejects when an exam stream aborts', async () => {
