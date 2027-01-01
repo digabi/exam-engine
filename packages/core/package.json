@@ -54,7 +54,7 @@
   },
   "devDependencies": {
     "@digabi/mathquill": "^0.10.12",
-    "@digabi/noto-sans": "^3.2.0",
+    "@digabi/noto-sans": "^3.3.0",
     "@playwright/experimental-ct-react": "^1.53.0",
     "@types/react-test-renderer": "^19.1.0",
     "esbuild": "^0.28.2",
